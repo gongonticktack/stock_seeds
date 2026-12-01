@@ -246,6 +246,13 @@ const PHOTO_URLS = {
   "3350": "https://metaplanet.jp/og-image.jpg", // メタプラネット：公式OGP
   "3664": "https://wize-inc.jp/wp-content/themes/wize/assets/img/ogp.jpg", // WIZE：公式OGP
   "6574": "https://sbisec.akamaized.net/sbisec/images/base/yutai/6574-1.jpg", // コンヴァノ：優待イメージ（SBI証券）
+  "2752": "https://image.stanby.com/t_default/v1/en-gage.net/api/show_file/work_picture/403598/16824207996378aesp.jpg", // フジオフード：まいどおおきに食堂 店舗
+  "4848": "https://www.tanko.red/Nikki/xx_sozai/2025/251229/18.jpg", // フルキャストHD：らあめん花月嵐 店舗
+  "5891": "https://www.ssnp.co.jp/uploads/2025/03/241203kairikiya4.jpg", // SAKIGAKE HD：ラーメン魁力屋 店舗
+  "2211": "https://stat.ameba.jp/user_images/20190701/09/3819tune1224/b0/95/j/o0720108014487621505.jpg", // 不二家：ペコちゃん店舗
+  "3744": "https://contents.sbi.alpaca-tech.ai/feature_images/CATALOG_GIFT_YUTAI_3.png", // サイオス：カタログギフト優待イメージ
+  "2216": "https://shop.r10s.jp/ladydrug/cabinet/gazo130/4901351022221_2.jpg", // カンロ：ピュレグミ商品
+  "4922": "https://shop.r10s.jp/yayoi-cosme/cabinet/07142378/10340750/4971710573992.jpg", // コーセーHD：雪肌精 商品
 };
 
 // カード見出し用の短いタイトル（「100株で〜」の詳細は折りたたみの中に表示）
@@ -361,6 +368,14 @@ const SHORT_TITLES = {
   "3350": "BTC抽選（総額2,000万円）",
   "3664": "SOLと交換できるチケット",
   "6574": "BTC年2,000円相当＋ネイル無料券",
+  "2752": "食事券など 年6,000円相当",
+  "4848": "ラーメン食事券2枚",
+  "5891": "電子チケット2,000円分",
+  "2211": "店舗優待券3,000円分",
+  "3744": "カタログギフト4,000円相当",
+  "2216": "自社商品詰め合わせ",
+  "4979": "自社製品・ギフト券など6品から1品",
+  "4922": "自社商品1点",
 };
 
 function deriveShortTitle(benefit) {
