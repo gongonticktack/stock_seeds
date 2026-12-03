@@ -559,10 +559,24 @@ function render() {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(it);
   }
+  // 月グループの並びは現在日時に合わせる：権利付最終日がまだ来ていない月を
+  // 先頭に近い順で並べ、過ぎた月は後ろへ回す（月が変わると自動で入れ替わる）。
+  const nowD = new Date();
+  const pad2 = (x) => String(x).padStart(2, "0");
+  const todayStr =
+    nowD.getFullYear() + "-" + pad2(nowD.getMonth() + 1) + "-" + pad2(nowD.getDate());
+  const repDate = (key) => {
+    const items = groups.get(key);
+    const ds = items.map((it) => it.deadline).filter(Boolean).sort();
+    if (ds.length) return ds[0];
+    const ks = items.map((it) => it.kakutei).filter(Boolean).sort();
+    return ks.length ? ks[ks.length - 1] : key + "-28";
+  };
+  const monthRank = (key) => (repDate(key) >= todayStr ? "0" : "1") + repDate(key);
   const monthKeys = [...groups.keys()].sort((a, b) => {
     if (a === "未設定") return 1;
     if (b === "未設定") return -1;
-    return a.localeCompare(b);
+    return monthRank(a).localeCompare(monthRank(b)) || a.localeCompare(b);
   });
 
   for (const key of monthKeys) {
