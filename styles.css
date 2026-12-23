@@ -982,7 +982,7 @@ footer {
 /* モバイルでも日英切り替えはタイトル行の右端に固定 */
 @media (max-width: 600px) {
   .header-inner { position: relative; }
-  .header-titles { padding-right: 150px; }
+  .header-titles h1 { padding-right: 150px; }
   .lang-button {
     position: absolute;
     top: 24px;
