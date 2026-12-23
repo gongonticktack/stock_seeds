@@ -664,6 +664,7 @@ function buildCard(item) {
     }
     addChip(frontChips, t().deadline, text, urgent);
   }
+  if (item.shares != null) addChip(frontChips, t().shares, item.shares.toLocaleString("ja-JP") + t().sharesSuffix);
   if (item.minCost != null) addChip(frontChips, t().minCost, fmtYen(item.minCost));
   if (frontChips.childNodes.length) card.appendChild(frontChips);
 
