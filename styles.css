@@ -71,7 +71,6 @@ body {
 .lang-button {
   flex: none;
   order: 3; /* 日英切り替えはヘッダー右上（右端）に置く */
-  margin-left: auto;
   padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -86,6 +85,7 @@ body {
   position: relative;
   flex: none;
   order: 2;
+  margin-left: auto;
 }
 .palette-button {
   display: flex;
@@ -960,6 +960,6 @@ footer {
 
 /* 日英切り替えボタンは右上固定：モバイルではタイトルと同じ行の右端、パレットはその下 */
 @media (max-width: 600px) {
-  .lang-button { order: 2; }
-  .palette-picker { order: 3; }
+  .lang-button { order: 2; margin-left: auto; }
+  .palette-picker { order: 3; margin-left: 0; }
 }
