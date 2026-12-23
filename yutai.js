@@ -183,7 +183,10 @@ function parseDate(note, label) {
 
 function enrich(pick) {
   const amount = parseAmount(pick.benefit);
-  const y = parseYield(pick.note);
+  // DBに利回りカラムがあれば優先（無ければ note の表記から読む）
+  const y = pick.benefit_yield_pct != null && pick.benefit_yield_pct !== ""
+    ? { value: Number(pick.benefit_yield_pct), text: Number(pick.benefit_yield_pct).toFixed(2) + "%" }
+    : parseYield(pick.note);
   return {
     pick,
     category: benefitCategory(pick.benefit),
@@ -329,6 +332,55 @@ const PHOTO_URLS = {
   "3744": "https://contents.sbi.alpaca-tech.ai/feature_images/CATALOG_GIFT_YUTAI_3.png", // サイオス：カタログギフト優待イメージ
   "2216": "https://shop.r10s.jp/ladydrug/cabinet/gazo130/4901351022221_2.jpg", // カンロ：ピュレグミ商品
   "4922": "https://shop.r10s.jp/yayoi-cosme/cabinet/07142378/10340750/4971710573992.jpg", // コーセーHD：雪肌精 商品
+  // 2026-12-23追加：新規登録47銘柄＋4979（公式・店舗・商品画像、ホットリンク確認済み）
+  "2217": "https://www.morozoff.co.jp/quality/pudding_cheesecake_95th/image/items_2.png",
+  "2221": "https://www.iwatsukaseika.co.jp/wordpress/wp/wp-content/uploads/2025/12/11647_62g%E5%91%B3%E3%81%97%E3%82%89%E3%81%B9%E6%BF%83%E6%97%A8%E3%83%81%E3%83%BC%E3%82%BA%E5%91%B3.jpg",
+  "2222": "https://www.letao.jp/client_info/LETAO/itemimage/F505/dwu.png",
+  "2226": "https://koikeya.co.jp/commodity/all_images/012506221103465951.png",
+  "2288": "https://iyec.itoyokado.co.jp/img/goods/5/4902715341804.jpg",
+  "2378": "https://www.s-re.jp/image/DSC09915.jpg",
+  "2730": "https://image.pkg.navitime.co.jp/citrus/243/spot_image/04218takahata.jpeg",
+  "2753": "https://cdn.r-corona.jp/prd.rb.r-corona.jp/assets/site_files/v844u8ok/52820761/pusz_.jpg",
+  "2805": "https://www.sbfoods.co.jp/products/prouse/images/cat-spices/cat-spices-summary-01.png",
+  "2816": "https://www.daisho.co.jp/dw/wp-content/uploads/2021/09/21414%E7%84%BC%E8%82%89%E3%81%AE%E3%81%9F%E3%82%8C%E8%BE%9B%E5%91%B3%E5%99%8C%E5%91%B3.jpg",
+  "2882": "https://www.osaka-ohsho.com/images/mvImage3.jpg",
+  "2915": "https://www.kenkomayo.com/img/goods/L/16620L.jpg",
+  "2922": "https://www.natori.co.jp/dcms_media/image/pic_cheetara.png",
+  "2937": "https://www.ryutsuu.biz/main/images/2025/09/20250929kuze1.jpg",
+  "3050": "https://invue.com/nitropack_static/mNIMkBWOraIUPtcDOfoDaYznSIyuzrFj/assets/images/optimized/rev-30cef3d/invue.com/wp-content/uploads/2023/12/DCM-1536x1152.webp",
+  "3082": "https://kichiri.jp/wp-content/uploads/kinshicho_shop_kv01-2.jpg",
+  "3086": "https://dmdepart.jp/flnews/assets_common/images/home/thumbnail_shinsaibashi.png",
+  "3087": "https://www.doutor.co.jp/assets/img//business/img_brand05.webp",
+  "3175": "https://prtimes.jp/i/4635/283/resize/d4635-283-831796-0.png",
+  "3178": "https://www.ticketlife.jp/wordpress/wp-content/uploads/2021/01/1200px-Hana-no-mai_NerimaTakanodai_branch_2018-09-09.jpg",
+  "3391": "https://gatachira.com/wp-content/uploads/2022/08/ni20220808_5279_1.jpg",
+  "3561": "https://ascii.jp/img/2019/10/07/1551342/l/43e7244cd9e0428f.jpg",
+  "4919": "https://salonmilboncojp.ecbeing.biz/img/og/elujuda_og.jpg",
+  "4951": "https://products.st-c.co.jp/uploadfile/2019/02/4901070124794-1.jpg",
+  "4967": "https://tshop.r10s.jp/bloomgreen/cabinet/bg09302114/4987072087824.jpg",
+  "4979": "https://investor-kzo.com/wp-content/uploads/2024/04/oat-agrio-20240426-01.jpg",
+  "4998": "https://oroshi-uri.com/uploads/products/218/4902424447637.jpg",
+  "7552": "https://hobby.dengeki.com/ss/hobby/2025/09/ae67184bdf7a8339b5a314bb17cb5a36_IMS1FdnH7FPZAS8VVpnPevm3snA2TN9N_6i8DGbjYJ8y1vjS0vWXVU6m-c0xgWbsi.jpg",
+  "8022": "https://item-shopping.c.yimg.jp/i/n/mizuno-shop_61ga234062",
+  "8160": "https://stat.ameba.jp/user_images/20260102/06/howling-days/a0/f3/j/o1080081015736578643.jpg?caw=800",
+  "8163": "https://prtimes.jp/i/19137/121/resize/d19137-121-46ce83560d5e1654b75a-0.jpg",
+  "8179": "https://ooita.goguynet.jp/wp-content/uploads/sites/19/2025/09/IMG_20250826_123233940.jpg",
+  "8219": "https://biz-journal.jp/wp-content/uploads/2023/09/post_358986_aoyama.jpg",
+  "8242": "https://www.lmaga.jp/wp-content/uploads/2026/06/osaka_hankyu_dept_20260630-900x600.jpg",
+  "8282": "https://makitasekkei.co.jp/wp-content/uploads/2020/11/09_ks_04.jpg",
+  "9001": "https://www.tobu.co.jp/odekake/assets/img/enjoy/skytree-line/03/image012.jpg",
+  "9003": "https://trafficnews.jp/wp-content/uploads/2021/09/110526_ph16.jpg",
+  "9006": "https://images.tetsudo.com/column/876/kqo_001.jpg",
+  "9008": "https://www.j-trec.co.jp/media/2025/10/keio-9000-02.jpg",
+  "9009": "https://news.mynavi.jp/article/20251112-3658347/images/001l.jpg",
+  "9010": "https://kids-static.rurubu.jp/uploads/2024/12/03090858/180864_17F_fujiq.jpg",
+  "9023": "https://images.tetsudo.com/news/20240124/240124n10.jpg",
+  "9024": "https://travel.watch.impress.co.jp/img/trw/list/1169/918/002.jpg",
+  "9044": "https://news.mynavi.jp/article/trainphoto-377/images/001.jpg",
+  "9045": "https://www.keihan.co.jp/traffic/railfan/vehicle/img/index_im06.webp",
+  "9616": "https://www.traicy.com/wp-content/uploads/2022/06/dormy.jpg",
+  "9842": "https://gatachira.com/wp-content/uploads/2026/12/ni20261207_12009_07.jpg",
+  "9900": "https://menma825.com/wp-content/uploads/2026/04/b66e128b8d4db686a6ae44c29843c8c8.jpeg",
 };
 
 // カード見出し用の短いタイトル（「100株で〜」の詳細は折りたたみの中に表示）
@@ -607,7 +659,7 @@ function buildCard(item) {
   }
 
   // 写真がある銘柄は写真バンドを最上段に（読み込めなければ絵文字バンドに差し替え）
-  const photoUrl = PHOTO_URLS[pick.ticker];
+  const photoUrl = pick.image_url || PHOTO_URLS[pick.ticker];
   if (photoUrl) {
     const photo = el("div", "ycard-photo");
     const img = el("img", "ycard-photo-img");
