@@ -978,3 +978,15 @@ footer {
   .lang-button { order: 2; margin-left: auto; }
   .palette-picker { order: 3; margin-left: 0; }
 }
+
+/* モバイルでも日英切り替えはタイトル行の右端に固定 */
+@media (max-width: 600px) {
+  .header-inner { position: relative; }
+  .header-titles { padding-right: 150px; }
+  .lang-button {
+    position: absolute;
+    top: 24px;
+    right: 20px;
+    z-index: 5;
+  }
+}
