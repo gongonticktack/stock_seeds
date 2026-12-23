@@ -18,7 +18,7 @@ function applyCommonLang() {
     a.textContent = COMMON_I18N[lang].nav[i];
   });
   const btn = document.getElementById("lang-button");
-  if (btn) btn.textContent = lang === "ja" ? "EN" : "日本語";
+  if (btn) btn.innerHTML = '<span aria-hidden="true">🌐</span><span class="lang-button-name">' + (lang === "ja" ? "English" : "日本語") + "</span>";
 }
 
 // DBの英語カラム（<field>_en）があれば英語表示で使い、無ければ日本語にフォールバック
