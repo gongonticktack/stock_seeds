@@ -858,7 +858,21 @@ async function init() {
     msg.hidden = false;
     return;
   }
-  const picks = (data.picks || []).filter((p) => p.kind === "yutai");
+  const rawPicks = (data.picks || []).filter((p) => p.kind === "yutai");
+  // 同じ銘柄が複数ランに登録されている場合は最新のラン（同日なら新しい行）だけ残す
+  const byTicker = new Map();
+  for (const p of rawPicks) {
+    const key = p.ticker || p.name;
+    const cur = byTicker.get(key);
+    if (
+      !cur ||
+      String(p.run_date) > String(cur.run_date) ||
+      (String(p.run_date) === String(cur.run_date) && p.id > cur.id)
+    ) {
+      byTicker.set(key, p);
+    }
+  }
+  const picks = [...byTicker.values()];
   allItems = picks.map(enrich);
   const runDates = new Set(picks.map((p) => p.run_date));
   runsOrder = (data.runs || [])
