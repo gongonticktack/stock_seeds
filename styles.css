@@ -990,3 +990,77 @@ footer {
     z-index: 5;
   }
 }
+
+/* 英語表示のはみ出し防止（2026-12-23） */
+body { overflow-x: clip; }
+.header-titles, .summary-item, .card, .ycard, .stats-card,
+.controls > *, .card-head > *, .stats-card-head > * { min-width: 0; }
+.header-sub, .summary-num, .summary-label, .card-name, .card-brand,
+.card-benefit, .card-note, .card-memo, .ycard-name, .ycard-brand,
+.ycard-benefit, .ycard-title, .ycard-note, .stats-card-name,
+.stats-card-reason, .stats-card-related, .stats-card-risk,
+.run-title, .run-headline, .run-detail-text, footer p {
+  overflow-wrap: anywhere;
+}
+.summary-item { flex-wrap: wrap; }
+.summary-num { max-width: 100%; }
+.summary-label { overflow-wrap: anywhere; }
+.controls input[type="search"], .controls select {
+  max-width: 100%; min-width: 0;
+}
+.controls select { text-overflow: ellipsis; }
+.cards { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+.ycards { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
+.stats-cards { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.spec > * { min-width: 0; overflow-wrap: anywhere; }
+.spec-label { overflow-wrap: anywhere; }
+.badge { white-space: normal; text-align: center; overflow-wrap: anywhere; }
+.ycard-visual, .ycard-photo-overlay { flex-wrap: wrap; }
+.ycard-amount { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.ychip { min-width: 0; max-width: 100%; }
+.ychip-label, .ychip-value { white-space: normal; overflow-wrap: anywhere; }
+.stats-card-sym { overflow-wrap: anywhere; }
+.stats-chip { max-width: 100%; }
+.stats-chip-label { overflow-wrap: anywhere; }
+.report-table { min-width: 0; width: 100%; }
+.report-table th, .report-table td {
+  white-space: normal; overflow-wrap: anywhere; vertical-align: top;
+}
+.stats-heat th:not(:first-child), .stats-heat td:not(:first-child) { white-space: nowrap; }
+.stats-heat .heat-active { outline: 2px solid var(--light); outline-offset: -2px; }
+.period-picker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 700; color: var(--sub);
+}
+.period-picker select { font-weight: 600; }
+
+/* セクター傾向グラフ（HTMLバー、英語ラベルでも画面内に収める） */
+.stats-barchart { overflow-x: visible; }
+.stats-bars { min-width: 0; width: 100%; display: flex; flex-direction: column; gap: 2px; }
+.stats-bar-row {
+  display: grid; grid-template-columns: minmax(0, 34%) minmax(0, 1fr) 64px;
+  align-items: center; gap: 8px; min-height: 24px;
+}
+.stats-bar-name {
+  font-size: 0.85rem; line-height: 1.25; text-align: right;
+  overflow-wrap: anywhere; min-width: 0;
+}
+.stats-bar-track {
+  position: relative; height: 17px; min-width: 0;
+  background: linear-gradient(to right, transparent calc(50% - 0.5px), var(--border) calc(50% - 0.5px), var(--border) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+}
+.stats-bar-fill { position: absolute; top: 0; height: 17px; border-radius: 3px; }
+.stats-bar-fill.bar-pos { background: var(--light); }
+.stats-bar-fill.bar-neg { background: var(--accent-text); }
+.stats-bar-value { font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+.stats-bar-value.pos { color: var(--light); }
+.stats-bar-value.neg { color: var(--accent-text); }
+@media (max-width: 600px) {
+  .stats-bar-row { grid-template-columns: minmax(0, 38%) minmax(0, 1fr) 56px; gap: 6px; }
+  .stats-bar-name, .stats-bar-value { font-size: 0.78rem; }
+  .report-table { font-size: 0.82rem; }
+  .report-table th, .report-table td { padding: 5px 6px; }
+  .summary-item { padding: 10px 12px; }
+  .summary-num { font-size: 1.25rem; }
+}
+.summary-num, .stats-bar-name { overflow-wrap: break-word; hyphens: auto; }

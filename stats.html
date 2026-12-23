@@ -38,7 +38,16 @@
 </header>
 
 <main>
-  <section class="controls" aria-label="基準日">
+  <section class="controls" aria-label="基準日と期間">
+    <label class="period-picker" for="period-select">
+      <span id="period-label">期間</span>
+      <select id="period-select" aria-label="期間 / Period">
+        <option value="daily">デイリー</option>
+        <option value="weekly">ウィークリー</option>
+        <option value="monthly" selected>マンスリー</option>
+        <option value="quarterly">クオータリー</option>
+      </select>
+    </label>
     <span class="stats-asof" id="stats-asof"></span>
   </section>
 

@@ -15,6 +15,9 @@ const I18N = {
     footer: "データ： Yahoo Finance（米国＝セクターETF、日本＝代表銘柄バスケット等加重、ベンチマークは米国 SPY／日本 TOPIX(1306)）",
     jp: "日本", us: "米国", jpPrefix: "日・", usPrefix: "米・",
     w1: "1週", m1: "1ヶ月", m3: "3ヶ月", rel: "対ベンチ比",
+    periodLabel: "期間",
+    periods: { daily: "デイリー", weekly: "ウィークリー", monthly: "マンスリー", quarterly: "クオータリー" },
+    periodShort: { daily: "1日", weekly: "1週", monthly: "1ヶ月", quarterly: "3ヶ月" },
     related: "関連銘柄：", risk: "外れる筋：",
     sector: "セクター", chartLabel: "1ヶ月騰落率グラフ",
     asOf: "基準日 ", bench: "ベンチマーク：",
@@ -36,6 +39,9 @@ const I18N = {
     footer: "Data: Yahoo Finance (US = sector ETFs, Japan = equal-weight baskets of representative stocks; benchmarks: SPY for US / TOPIX (1306) for Japan)",
     jp: "JP", us: "US", jpPrefix: "JP · ", usPrefix: "US · ",
     w1: "1W", m1: "1M", m3: "3M", rel: "vs bench",
+    periodLabel: "Period",
+    periods: { daily: "Daily", weekly: "Weekly", monthly: "Monthly", quarterly: "Quarterly" },
+    periodShort: { daily: "1D", weekly: "1W", monthly: "1M", quarterly: "3M" },
     related: "Related: ", risk: "What could go wrong: ",
     sector: "Sector", chartLabel: "1-month return chart",
     asOf: "As of ", bench: "Benchmark: ",
@@ -52,8 +58,19 @@ function applyStaticLang() {
   const d = t();
   document.title = d.docTitle;
   document.querySelector(".header-sub").textContent = d.headerSub;
-  document.querySelectorAll(".summary-label").forEach((a, i) => { a.textContent = d.summary[i]; });
-  document.querySelectorAll(".stats-h2").forEach((a, i) => { a.textContent = d.h2[i]; });
+  const ps = d.periodShort[currentPeriod];
+  const summary = [d.summary[0].replace(/（.*）/, "（" + ps + "）").replace(/\(.*\)/, "(" + ps + ")"),
+    d.summary[1].replace(/（.*）/, "（" + ps + "）").replace(/\(.*\)/, "(" + ps + ")"),
+    d.summary[2], d.summary[3]];
+  document.querySelectorAll(".summary-label").forEach((a, i) => { a.textContent = summary[i]; });
+  document.querySelectorAll(".stats-h2").forEach((a, i) => {
+    a.textContent = i === 2
+      ? (lang === "en" ? "All sectors (" + ps + " return)" : "全セクター一覧（" + ps + "騰落率）")
+      : d.h2[i];
+  });
+  const pl = document.getElementById("period-label");
+  if (pl) pl.textContent = d.periodLabel;
+  document.querySelectorAll("#period-select option").forEach((o) => { o.textContent = d.periods[o.value]; });
   document.querySelectorAll(".stats-note").forEach((a, i) => { a.textContent = d.notes[i]; });
   document.querySelector("footer p").textContent = d.footer;
 }
@@ -99,6 +116,40 @@ function chip(label, v) {
 }
 
 let currentView = "ALL";
+let currentPeriod = "monthly";
+const PERIOD_DAYS = { daily: 1, weekly: 5, monthly: 21, quarterly: 63 };
+function retFromCloses(closes, days) {
+  if (!closes || closes.length <= days) return null;
+  const prev = closes[closes.length - 1 - days];
+  if (!prev) return null;
+  return Math.round((closes[closes.length - 1] / prev - 1) * 10000) / 100;
+}
+function periodRet(s, period) {
+  period = period || currentPeriod;
+  if (period === "weekly" && s.ret_1w != null) return s.ret_1w;
+  if (period === "monthly" && s.ret_1m != null) return s.ret_1m;
+  if (period === "quarterly" && s.ret_3m != null) return s.ret_3m;
+  return retFromCloses(s.closes, PERIOD_DAYS[period]);
+}
+function benchRet(market, period) {
+  const b = STATS && STATS.benchmarks ? STATS.benchmarks[market] : null;
+  if (!b) return null;
+  return periodRet(b, period);
+}
+function periodRel(s) {
+  if (currentPeriod === "monthly" && s.rel_1m != null) return s.rel_1m;
+  if (currentPeriod === "quarterly" && s.rel_3m != null) return s.rel_3m;
+  const r = periodRet(s), b = benchRet(s.market);
+  return r == null || b == null ? null : Math.round((r - b) * 100) / 100;
+}
+function periodCloses(s) {
+  const closes = s.closes || [];
+  return closes.slice(-(PERIOD_DAYS[currentPeriod] + 1));
+}
+function periodChips(s) {
+  return ["daily", "weekly", "monthly", "quarterly"].map((k) =>
+    chip(t().periodShort[k], periodRet(s, k))).join("") + chip(t().rel, periodRel(s));
+}
 
 function mktBadge(market) {
   if (currentView !== "ALL") return "";
@@ -139,10 +190,8 @@ function sectorCard(s, extra) {
   return '<article class="stats-card">' +
     '<div class="stats-card-head"><h3 class="stats-card-name">' + mktBadge(s.market) + sectorName(s) + "</h3>" +
     '<span class="stats-card-sym">' + sym + "</span></div>" +
-    sparkline(s.closes, s.ret_3m >= 0) +
-    '<div class="stats-chips">' +
-    chip(t().w1, s.ret_1w) + chip(t().m1, s.ret_1m) + chip(t().m3, s.ret_3m) + chip(t().rel, s.rel_1m) +
-    "</div>" +
+    sparkline(periodCloses(s), (periodRet(s) || 0) >= 0) +
+    '<div class="stats-chips">' + periodChips(s) + "</div>" +
     (extra ? '<p class="stats-card-reason">' + extra + "</p>" : "") +
     "</article>";
 }
@@ -153,10 +202,8 @@ function outlookCard(o, sector, market) {
     '<div class="stats-card-head"><h3 class="stats-card-name">' + mktBadge(market) + (loc(o, "theme") || o.sector_name) + "</h3>" +
     (o.horizon ? '<span class="stats-card-sym">' + loc(o, "horizon") + "</span>" : "") + "</div>";
   if (sector && sector.closes) {
-    html += sparkline(sector.closes, sector.ret_3m >= 0) +
-      '<div class="stats-chips">' +
-      chip(t().w1, sector.ret_1w) + chip(t().m1, sector.ret_1m) + chip(t().m3, sector.ret_3m) + chip(t().rel, sector.rel_1m) +
-      "</div>";
+    html += sparkline(periodCloses(sector), (periodRet(sector) || 0) >= 0) +
+      '<div class="stats-chips">' + periodChips(sector) + "</div>";
   }
   html += '<p class="stats-card-reason">' + loc(o, "thesis") + "</p>";
   if (o.related) html += '<p class="stats-card-related">' + t().related + loc(o, "related") + "</p>";
@@ -193,30 +240,22 @@ function inferNext(sectors) {
 }
 
 function barChart(sectors) {
-  const rows = [...sectors].sort((a, b) => b.ret_1m - a.ret_1m);
-  const maxAbs = Math.max(...rows.map((s) => Math.abs(s.ret_1m || 0)), 1);
-  const W = 720, rowH = 26, labelW = 168, valW = 64;
-  const chartW = W - labelW - valW;
-  const zeroX = labelW + chartW / 2;
-  const H = rows.length * rowH + 4;
-  let svg = '<svg viewBox="0 0 ' + W + " " + H + '" class="stats-bars" role="img" aria-label="' + t().chartLabel + '">';
-  svg += '<line x1="' + zeroX + '" y1="0" x2="' + zeroX + '" y2="' + H + '" class="stats-zero"></line>';
-  rows.forEach((s, i) => {
-    const y = i * rowH + 4;
-    const v = s.ret_1m || 0;
-    const bw = Math.abs(v) / maxAbs * (chartW / 2 - 4);
-    const x = v >= 0 ? zeroX : zeroX - bw;
+  const rows = [...sectors].sort((a, b) => (periodRet(b) || 0) - (periodRet(a) || 0));
+  const maxAbs = Math.max(...rows.map((s) => Math.abs(periodRet(s) || 0)), 1);
+  let html = '<div class="stats-bars" role="img" aria-label="' +
+    (lang === "en" ? t().periodShort[currentPeriod] + " return chart" : t().periodShort[currentPeriod] + "騰落率グラフ") + '">';
+  for (const s of rows) {
+    const v = periodRet(s) || 0;
+    const w = Math.abs(v) / maxAbs * 50;
+    const left = v >= 0 ? 50 : 50 - w;
     const cls = v >= 0 ? "bar-pos" : "bar-neg";
-    svg += '<text x="' + (labelW - 8) + '" y="' + (y + 13) + '" class="stats-bar-label" text-anchor="end">' + dispName(s) + "</text>";
-    svg += '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + Math.max(bw, 1).toFixed(1) + '" height="17" rx="3" class="' + cls + '"></rect>';
-    if (v < 0 && zeroX - bw - 6 - 44 < labelW) {
-      // バーが長く名前ラベルに重なる場合はバー内側に白文字で表示
-      svg += '<text x="' + (x + 6) + '" y="' + (y + 13) + '" class="stats-bar-val-in" text-anchor="start">' + fmtPct(s.ret_1m) + "</text>";
-    } else {
-      svg += '<text x="' + (v >= 0 ? zeroX + bw + 6 : zeroX - bw - 6) + '" y="' + (y + 13) + '" class="stats-bar-val" text-anchor="' + (v >= 0 ? "start" : "end") + '">' + fmtPct(s.ret_1m) + "</text>";
-    }
-  });
-  return svg + "</svg>";
+    html += '<div class="stats-bar-row">' +
+      '<span class="stats-bar-name">' + dispName(s) + "</span>" +
+      '<span class="stats-bar-track"><span class="stats-bar-fill ' + cls +
+      '" style="left:' + left.toFixed(2) + "%;width:" + Math.max(w, 0.4).toFixed(2) + '%"></span></span>' +
+      '<span class="stats-bar-value ' + pctClass(v) + '">' + fmtPct(v) + "</span></div>";
+  }
+  return html + "</div>";
 }
 
 function heatCell(v) {
@@ -228,11 +267,14 @@ function heatCell(v) {
 }
 
 function heatTable(sectors) {
-  const rows = [...sectors].sort((a, b) => b.ret_1m - a.ret_1m);
-  let html = "<thead><tr><th>" + t().sector + "</th><th>" + t().w1 + "</th><th>" + t().m1 + "</th><th>" + t().m3 + "</th><th>" + t().rel + "</th></tr></thead><tbody>";
+  const rows = [...sectors].sort((a, b) => (periodRet(b) || 0) - (periodRet(a) || 0));
+  const keys = ["daily", "weekly", "monthly", "quarterly"];
+  let html = "<thead><tr><th>" + t().sector + "</th>" +
+    keys.map((k) => '<th' + (k === currentPeriod ? ' class="heat-active"' : "") + ">" + t().periodShort[k] + "</th>").join("") +
+    "<th>" + t().rel + "</th></tr></thead><tbody>";
   for (const s of rows) {
     html += "<tr><td>" + dispName(s) + "</td>" +
-      heatCell(s.ret_1w) + heatCell(s.ret_1m) + heatCell(s.ret_3m) + heatCell(s.rel_1m) + "</tr>";
+      keys.map((k) => heatCell(periodRet(s, k))).join("") + heatCell(periodRel(s)) + "</tr>";
   }
   return html + "</tbody>";
 }
@@ -243,17 +285,17 @@ function render(market) {
   if (market === "ALL") {
     const bj = STATS.benchmarks.JP, bu = STATS.benchmarks.US;
     document.getElementById("stats-asof").textContent =
-      t().asOf + bj.as_of + " (TOPIX " + t().m1 + " " + fmtPct(bj.ret_1m) + " / S&P 500 " + t().m1 + " " + fmtPct(bu.ret_1m) + ")";
+      t().asOf + bj.as_of + " (TOPIX " + t().periodShort[currentPeriod] + " " + fmtPct(benchRet("JP")) + " / S&P 500 " + t().periodShort[currentPeriod] + " " + fmtPct(benchRet("US")) + ")";
   } else {
     const bench = STATS.benchmarks[market];
     document.getElementById("stats-asof").textContent =
-      t().asOf + bench.as_of + " (" + t().bench + bench.name + " " + t().m1 + " " + fmtPct(bench.ret_1m) + ")";
+      t().asOf + bench.as_of + " (" + t().bench + bench.name + " " + t().periodShort[currentPeriod] + " " + fmtPct(benchRet(market)) + ")";
   }
 
-  const up = sectors.filter((s) => s.ret_1m > 0).length;
+  const up = sectors.filter((s) => (periodRet(s) || 0) > 0).length;
   document.getElementById("count-up").textContent = up + " / " + sectors.length;
   document.getElementById("count-down").textContent = (sectors.length - up) + " / " + sectors.length;
-  const byMonth = [...sectors].sort((a, b) => b.ret_1m - a.ret_1m);
+  const byMonth = [...sectors].sort((a, b) => (periodRet(b) || 0) - (periodRet(a) || 0));
   document.getElementById("strongest").textContent = dispName(byMonth[0]);
   document.getElementById("weakest").textContent = dispName(byMonth[byMonth.length - 1]);
 
@@ -288,6 +330,15 @@ function render(market) {
 }
 
 async function init() {
+  const periodSelect = document.getElementById("period-select");
+  if (periodSelect) {
+    periodSelect.value = currentPeriod;
+    periodSelect.addEventListener("change", () => {
+      currentPeriod = periodSelect.value;
+      applyStaticLang();
+      if (STATS) render(currentView);
+    });
+  }
   applyStaticLang();
   initLangButton(() => { applyStaticLang(); if (STATS) render(currentView); });
   try {
