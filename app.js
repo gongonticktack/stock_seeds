@@ -1,16 +1,50 @@
 // 株ピック記録 — /api/picks から取得し、失敗時は Supabase REST へ直接フォールバック
 
-const KIND_LABELS = {
-  value: "バリュー",
-  yutai: "優待",
+const I18N = {
+  ja: {
+    docTitle: "バリューピック | 株ピック記録",
+    headerSub: "バリューピック — 5年レンジ安値圏 × バリュー指標",
+    summary: ["ラン", "ピック", "日本株", "米国株", "表示中"],
+    searchPh: "検索（銘柄名・ブランド・キーワード）",
+    filter: ["すべての市場", "日本株", "米国株"],
+    footer: "データ： Supabase（stock_pick_runs / stock_picks、kind = value）",
+    kind: { value: "バリュー", yutai: "優待" },
+    status: { watching: "ウォッチ中", bought: "購入済", passed: "見送り", sold: "売却済" },
+    statusPrefix: "状態: ", jp: "日本株", us: "米国株",
+    chart: "5年チャート ", high: "高値 ", low: "安値 ",
+    divYield: "配当利回り", mktCap: "時価総額", rangePos: "5年レンジ位置",
+    rangeEnds: (lo, hi) => "安値 " + lo + " 〜 高値 " + hi,
+    benefit: "優待", memo: "メモ: ", details: "詳細", noPicks: "ピックなし",
+    noResults: "該当するピックがありません。", loadError: "データの取得に失敗しました。",
+  },
+  en: {
+    docTitle: "Value Picks | Stock Picks",
+    headerSub: "Value picks — near 5-year lows × value metrics",
+    summary: ["Runs", "Picks", "Japan", "US", "Shown"],
+    searchPh: "Search (name, brand, keyword)",
+    filter: ["All markets", "Japanese stocks", "US stocks"],
+    footer: "Data: Supabase (stock_pick_runs / stock_picks, kind = value)",
+    kind: { value: "Value", yutai: "Benefit" },
+    status: { watching: "Watching", bought: "Bought", passed: "Passed", sold: "Sold" },
+    statusPrefix: "Status: ", jp: "Japanese stock", us: "US stock",
+    chart: "5-year chart ", high: "High ", low: "Low ",
+    divYield: "Dividend yield", mktCap: "Market cap", rangePos: "Position in 5-year range",
+    rangeEnds: (lo, hi) => "Low " + lo + " – High " + hi,
+    benefit: "Benefit", memo: "Memo: ", details: "Details", noPicks: "No picks",
+    noResults: "No matching picks.", loadError: "Failed to load data.",
+  },
 };
+const t = () => I18N[lang];
 
-const STATUS_LABELS = {
-  watching: "ウォッチ中",
-  bought: "購入済",
-  passed: "見送り",
-  sold: "売却済",
-};
+function applyStaticLang() {
+  const d = t();
+  document.title = d.docTitle;
+  document.querySelector(".header-sub").textContent = d.headerSub;
+  document.querySelectorAll(".summary-label").forEach((a, i) => { a.textContent = d.summary[i]; });
+  document.getElementById("search").placeholder = d.searchPh;
+  document.querySelectorAll("#filter-kind option").forEach((o, i) => { o.textContent = d.filter[i]; });
+  document.querySelector("footer p").textContent = d.footer;
+}
 
 let allRuns = [];
 let allPicks = [];
@@ -77,7 +111,7 @@ function buildChart(pick) {
     class: "chart-svg",
     viewBox: "0 0 " + W + " " + H,
     role: "img",
-    "aria-label": "5年チャート " + (pick.ticker || ""),
+    "aria-label": t().chart + (pick.ticker || ""),
   });
 
   svg.appendChild(
@@ -102,14 +136,14 @@ function buildChart(pick) {
     svgEl(
       "text",
       { x: padX, y: 11, class: "chart-label" },
-      "高値 " + formatChartValue(hi, data.currency)
+      t().high + formatChartValue(hi, data.currency)
     )
   );
   svg.appendChild(
     svgEl(
       "text",
       { x: padX, y: H - 4, class: "chart-label" },
-      "安値 " + formatChartValue(lo, data.currency)
+      t().low + formatChartValue(lo, data.currency)
     )
   );
 
@@ -173,7 +207,7 @@ function formatPrice(pick) {
   const text = Number.isNaN(num)
     ? String(pick.price)
     : num.toLocaleString("ja-JP", { maximumFractionDigits: 4 });
-  if (pick.currency === "円") return text + "円";
+  if (pick.currency === "円") return lang === "en" ? "¥" + text : text + "円";
   if (pick.currency === "$") return "$" + text;
   return text + (pick.currency || "");
 }
@@ -189,7 +223,7 @@ function buildCard(pick) {
   const badge = el(
     "span",
     "badge badge-" + (pick.kind || "value"),
-    KIND_LABELS[pick.kind] || pick.kind || ""
+    t().kind[pick.kind] || pick.kind || ""
   );
   head.appendChild(badge);
   card.appendChild(head);
@@ -198,10 +232,10 @@ function buildCard(pick) {
   if (pick.ticker) meta.appendChild(el("span", "ticker", pick.ticker));
   if (pick.exchange) meta.appendChild(el("span", null, pick.exchange));
   meta.appendChild(
-    el("span", null, pick.market === "US" ? "米国株" : pick.market === "JP" ? "日本株" : pick.market || "")
+    el("span", null, pick.market === "US" ? t().us : pick.market === "JP" ? t().jp : pick.market || "")
   );
   meta.appendChild(
-    el("span", "status", "状態: " + (STATUS_LABELS[pick.status] || pick.status || "ウォッチ中"))
+    el("span", "status", t().statusPrefix + (t().status[pick.status] || pick.status || t().status.watching))
   );
   card.appendChild(meta);
 
@@ -221,14 +255,14 @@ function buildCard(pick) {
   };
   addSpec("PER", pick.per);
   addSpec("PBR", pick.pbr);
-  addSpec("配当利回り", pick.dividend_yield);
-  addSpec("時価総額", pick.market_cap);
+  addSpec(t().divYield, pick.dividend_yield);
+  addSpec(t().mktCap, pick.market_cap);
   if (specs.childNodes.length) card.appendChild(specs);
 
   if (pick.range_position_pct != null) {
     const range = el("div", "range");
     const label = el("div", "range-label");
-    label.appendChild(el("span", null, "5年レンジ位置"));
+    label.appendChild(el("span", null, t().rangePos));
     label.appendChild(
       el("span", "range-pct", Number(pick.range_position_pct).toLocaleString("ja-JP") + "%")
     );
@@ -244,8 +278,8 @@ function buildCard(pick) {
         el(
           "div",
           "range-ends",
-          "安値 " + Number(pick.range_low).toLocaleString("ja-JP") +
-            " 〜 高値 " + Number(pick.range_high).toLocaleString("ja-JP")
+          t().rangeEnds(Number(pick.range_low).toLocaleString("ja-JP"),
+            Number(pick.range_high).toLocaleString("ja-JP"))
         )
       );
     }
@@ -257,13 +291,13 @@ function buildCard(pick) {
 
   if (pick.benefit) {
     const benefit = el("p", "card-benefit");
-    benefit.appendChild(el("span", "benefit-label", "優待"));
+    benefit.appendChild(el("span", "benefit-label", t().benefit));
     benefit.appendChild(document.createTextNode(pick.benefit));
     card.appendChild(benefit);
   }
 
   if (pick.note) card.appendChild(el("p", "card-note", pick.note));
-  if (pick.memo) card.appendChild(el("p", "card-memo", "メモ: " + pick.memo));
+  if (pick.memo) card.appendChild(el("p", "card-memo", t().memo + pick.memo));
 
   return card;
 }
@@ -318,14 +352,14 @@ function render() {
       el(
         "span",
         "badge badge-" + (run.kind || "value"),
-        KIND_LABELS[run.kind] || run.kind || ""
+        t().kind[run.kind] || run.kind || ""
       )
     );
     section.appendChild(head);
 
     if (run.detail) {
       const details = el("details", "run-detail");
-      details.appendChild(el("summary", null, "詳細"));
+      details.appendChild(el("summary", null, t().details));
       details.appendChild(el("p", "run-detail-text", run.detail));
       section.appendChild(details);
     }
@@ -335,7 +369,7 @@ function render() {
       for (const p of runPicks) grid.appendChild(buildCard(p));
       section.appendChild(grid);
     } else {
-      section.appendChild(el("p", "no-picks", "ピックなし"));
+      section.appendChild(el("p", "no-picks", t().noPicks));
     }
 
     container.appendChild(section);
@@ -345,7 +379,7 @@ function render() {
 
   const msg = document.getElementById("status-msg");
   if (container.childNodes.length === 0) {
-    msg.textContent = "該当するピックがありません。";
+    msg.textContent = t().noResults;
     msg.hidden = false;
   } else {
     msg.hidden = true;
@@ -364,6 +398,8 @@ function initSummary() {
 }
 
 async function init() {
+  applyStaticLang();
+  initLangButton(() => { applyStaticLang(); render(); });
   const msg = document.getElementById("status-msg");
   chartData = await fetchChartData();
   try {
@@ -372,7 +408,7 @@ async function init() {
     allRuns = (data.runs || []).filter((r) => r.kind !== "yutai");
     allPicks = (data.picks || []).filter((p) => p.kind !== "yutai");
   } catch (e) {
-    msg.textContent = "データの取得に失敗しました。";
+    msg.textContent = t().loadError;
     msg.hidden = false;
     return;
   }

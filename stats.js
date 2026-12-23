@@ -2,6 +2,62 @@
 
 // セクター統計ページ — stats-data.json（sector_stats.py が生成）を表示する
 
+const I18N = {
+  ja: {
+    docTitle: "セクター統計 | 株ピック記録",
+    headerSub: "セクター統計 — テーマ別の強弱と次の候補",
+    summary: ["上昇（1ヶ月）", "下落（1ヶ月）", "最も強いテーマ", "最も弱いテーマ"],
+    h2: ["人気テーマ（上昇・強い）", "下がり気味のテーマ", "全セクター一覧（1ヶ月騰落率）", "次に来そうなテーマ（未来予想）"],
+    notes: [
+      "ワンの相場観による根拠付きの予想です。平日夜に更新。当たるも八卦、当たらぬも八卦。",
+      "※ 推論はルールベースの機械的な抽出です（中期の弱さに対して短期モメンタムが上向きに転じたもの、ベンチマーク比が改善している出遅れテーマ）。投資判断の材料の一部としてご覧ください。",
+    ],
+    footer: "データ： Yahoo Finance（米国＝セクターETF、日本＝代表銘柄バスケット等加重、ベンチマークは米国 SPY／日本 TOPIX(1306)）",
+    jp: "日本", us: "米国", jpPrefix: "日・", usPrefix: "米・",
+    w1: "1週", m1: "1ヶ月", m3: "3ヶ月", rel: "対ベンチ比",
+    related: "関連銘柄：", risk: "外れる筋：",
+    sector: "セクター", chartLabel: "1ヶ月騰落率グラフ",
+    asOf: "基準日 ", bench: "ベンチマーク：",
+    reason1: "3ヶ月ではまだ弱いものの、直近2週でプラスに転じ、短期モメンタムが上向きに転じています。",
+    reason2: (v) => "ベンチマーク比が1ヶ月で " + v + " と大きく上回り、資金の受け皿になっています。",
+    reason3: "ベンチマーク比が3ヶ月時点より1ヶ月で改善しており、出遅れの解消が始まっている可能性があります。",
+    noNext: "現在の相場では、短期モメンタムの反転やベンチマーク比の改善が見られるテーマはありません。",
+    loadError: "統計データを読み込めませんでした。",
+  },
+  en: {
+    docTitle: "Sector Stats | Stock Picks",
+    headerSub: "Sector stats — theme strength and what's next",
+    summary: ["Up (1M)", "Down (1M)", "Strongest theme", "Weakest theme"],
+    h2: ["Hot themes (rising / strong)", "Cooling themes", "All sectors (1M return)", "Themes that may come next (outlook)"],
+    notes: [
+      "Reasoned outlooks from Wan's market view, updated on weekday evenings. Take them with a grain of salt.",
+      "Note: the inference is a mechanical rule-based screen (short-term momentum turning up against medium-term weakness; laggards whose relative strength vs. benchmark is improving). Use as one input among many.",
+    ],
+    footer: "Data: Yahoo Finance (US = sector ETFs, Japan = equal-weight baskets of representative stocks; benchmarks: SPY for US / TOPIX (1306) for Japan)",
+    jp: "JP", us: "US", jpPrefix: "JP · ", usPrefix: "US · ",
+    w1: "1W", m1: "1M", m3: "3M", rel: "vs bench",
+    related: "Related: ", risk: "What could go wrong: ",
+    sector: "Sector", chartLabel: "1-month return chart",
+    asOf: "As of ", bench: "Benchmark: ",
+    reason1: "Still weak over 3 months, but turned positive in the last 2 weeks — short-term momentum is turning up.",
+    reason2: (v) => "Beating the benchmark by " + v + " over 1 month, acting as a magnet for flows.",
+    reason3: "Relative strength vs. benchmark improved from 3M to 1M — the lag may be starting to close.",
+    noNext: "No themes currently show a momentum reversal or improving relative strength.",
+    loadError: "Could not load the stats data.",
+  },
+};
+const t = () => I18N[lang];
+
+function applyStaticLang() {
+  const d = t();
+  document.title = d.docTitle;
+  document.querySelector(".header-sub").textContent = d.headerSub;
+  document.querySelectorAll(".summary-label").forEach((a, i) => { a.textContent = d.summary[i]; });
+  document.querySelectorAll(".stats-h2").forEach((a, i) => { a.textContent = d.h2[i]; });
+  document.querySelectorAll(".stats-note").forEach((a, i) => { a.textContent = d.notes[i]; });
+  document.querySelector("footer p").textContent = d.footer;
+}
+
 const marketSelect = document.getElementById("market-select");
 const statusMsg = document.getElementById("status-msg");
 let STATS = null;
@@ -46,12 +102,12 @@ let currentView = "ALL";
 
 function mktBadge(market) {
   if (currentView !== "ALL") return "";
-  return '<span class="stats-mkt-badge">' + (market === "JP" ? "日本" : "米国") + "</span>";
+  return '<span class="stats-mkt-badge">' + (market === "JP" ? t().jp : t().us) + "</span>";
 }
 
 function dispName(s) {
   if (currentView !== "ALL") return s.sector_name;
-  return (s.market === "JP" ? "日・" : "米・") + s.sector_name;
+  return (s.market === "JP" ? t().jpPrefix : t().usPrefix) + s.sector_name;
 }
 
 function sectorCard(s, extra) {
@@ -61,7 +117,7 @@ function sectorCard(s, extra) {
     '<span class="stats-card-sym">' + sym + "</span></div>" +
     sparkline(s.closes, s.ret_3m >= 0) +
     '<div class="stats-chips">' +
-    chip("1週", s.ret_1w) + chip("1ヶ月", s.ret_1m) + chip("3ヶ月", s.ret_3m) + chip("対ベンチ比", s.rel_1m) +
+    chip(t().w1, s.ret_1w) + chip(t().m1, s.ret_1m) + chip(t().m3, s.ret_3m) + chip(t().rel, s.rel_1m) +
     "</div>" +
     (extra ? '<p class="stats-card-reason">' + extra + "</p>" : "") +
     "</article>";
@@ -75,12 +131,12 @@ function outlookCard(o, sector, market) {
   if (sector && sector.closes) {
     html += sparkline(sector.closes, sector.ret_3m >= 0) +
       '<div class="stats-chips">' +
-      chip("1週", sector.ret_1w) + chip("1ヶ月", sector.ret_1m) + chip("3ヶ月", sector.ret_3m) + chip("対ベンチ比", sector.rel_1m) +
+      chip(t().w1, sector.ret_1w) + chip(t().m1, sector.ret_1m) + chip(t().m3, sector.ret_3m) + chip(t().rel, sector.rel_1m) +
       "</div>";
   }
   html += '<p class="stats-card-reason">' + o.thesis + "</p>";
-  if (o.related) html += '<p class="stats-card-related">関連銘柄：' + o.related + "</p>";
-  if (o.risk) html += '<p class="stats-card-risk">外れる筋：' + o.risk + "</p>";
+  if (o.related) html += '<p class="stats-card-related">' + t().related + o.related + "</p>";
+  if (o.risk) html += '<p class="stats-card-risk">' + t().risk + o.risk + "</p>";
   html += "</article>";
   return html;
 }
@@ -94,17 +150,17 @@ function inferNext(sectors) {
     // 中期はまだ弱いのに短期モメンタムが上向きへ転じた（ローテーション初期）
     if (s.ret_2w !== null && s.ret_2w > 0 && s.ret_3m <= 5 && s.ret_1w > -3) {
       score += 3;
-      reasons.push("3ヶ月ではまだ弱いものの、直近2週でプラスに転じ、短期モメンタムが上向きに転じています。");
+      reasons.push(t().reason1);
     }
     // 全体安の中でベンチマークを大きく上回る（資金の受け皿）
     if (s.rel_1m !== null && s.rel_1m >= 5 && s.ret_1m >= -1) {
       score += 2;
-      reasons.push("ベンチマーク比が1ヶ月で " + fmtPct(s.rel_1m) + " と大きく上回り、資金の受け皿になっています。");
+      reasons.push(t().reason2(fmtPct(s.rel_1m)));
     }
     // ベンチマーク比が3ヶ月→1ヶ月で改善（出遅れ解消の初期）
     if (s.rel_1m !== null && s.rel_3m !== null && (s.rel_1m - s.rel_3m) >= 4) {
       score += 2;
-      reasons.push("ベンチマーク比が3ヶ月時点より1ヶ月で改善しており、出遅れの解消が始まっている可能性があります。");
+      reasons.push(t().reason3);
     }
     if (score > 0) scored.push({ s, score, reasons });
   }
@@ -119,7 +175,7 @@ function barChart(sectors) {
   const chartW = W - labelW - valW;
   const zeroX = labelW + chartW / 2;
   const H = rows.length * rowH + 4;
-  let svg = '<svg viewBox="0 0 ' + W + " " + H + '" class="stats-bars" role="img" aria-label="1ヶ月騰落率グラフ">';
+  let svg = '<svg viewBox="0 0 ' + W + " " + H + '" class="stats-bars" role="img" aria-label="' + t().chartLabel + '">';
   svg += '<line x1="' + zeroX + '" y1="0" x2="' + zeroX + '" y2="' + H + '" class="stats-zero"></line>';
   rows.forEach((s, i) => {
     const y = i * rowH + 4;
@@ -149,7 +205,7 @@ function heatCell(v) {
 
 function heatTable(sectors) {
   const rows = [...sectors].sort((a, b) => b.ret_1m - a.ret_1m);
-  let html = "<thead><tr><th>セクター</th><th>1週</th><th>1ヶ月</th><th>3ヶ月</th><th>対ベンチ比</th></tr></thead><tbody>";
+  let html = "<thead><tr><th>" + t().sector + "</th><th>" + t().w1 + "</th><th>" + t().m1 + "</th><th>" + t().m3 + "</th><th>" + t().rel + "</th></tr></thead><tbody>";
   for (const s of rows) {
     html += "<tr><td>" + dispName(s) + "</td>" +
       heatCell(s.ret_1w) + heatCell(s.ret_1m) + heatCell(s.ret_3m) + heatCell(s.rel_1m) + "</tr>";
@@ -163,11 +219,11 @@ function render(market) {
   if (market === "ALL") {
     const bj = STATS.benchmarks.JP, bu = STATS.benchmarks.US;
     document.getElementById("stats-asof").textContent =
-      "基準日 " + bj.as_of + "（TOPIX 1ヶ月 " + fmtPct(bj.ret_1m) + " ／ S&P 500 1ヶ月 " + fmtPct(bu.ret_1m) + "）";
+      t().asOf + bj.as_of + " (TOPIX " + t().m1 + " " + fmtPct(bj.ret_1m) + " / S&P 500 " + t().m1 + " " + fmtPct(bu.ret_1m) + ")";
   } else {
     const bench = STATS.benchmarks[market];
     document.getElementById("stats-asof").textContent =
-      "基準日 " + bench.as_of + "（ベンチマーク：" + bench.name + " 1ヶ月 " + fmtPct(bench.ret_1m) + "）";
+      t().asOf + bench.as_of + " (" + t().bench + bench.name + " " + t().m1 + " " + fmtPct(bench.ret_1m) + ")";
   }
 
   const up = sectors.filter((s) => s.ret_1m > 0).length;
@@ -203,11 +259,13 @@ function render(market) {
     const next = inferNext(sectors);
     document.getElementById("next-cards").innerHTML = next.length
       ? next.map((n) => sectorCard(n.s, n.reasons.join(" "))).join("")
-      : '<p class="stats-note">現在の相場では、短期モメンタムの反転やベンチマーク比の改善が見られるテーマはありません。</p>';
+      : '<p class="stats-note">' + t().noNext + "</p>";
   }
 }
 
 async function init() {
+  applyStaticLang();
+  initLangButton(() => { applyStaticLang(); if (STATS) render(currentView); });
   try {
     let res = await fetch("/api/sector-stats");
     if (!res.ok) throw new Error("api failed");
@@ -219,14 +277,14 @@ async function init() {
       if (!res.ok) throw new Error("fetch failed");
       STATS = await res.json();
     } catch (e) {
-      showStatus("統計データを読み込めませんでした。");
+      showStatus(t().loadError);
       return;
     }
   }
   try {
     render("ALL");
   } catch (e) {
-    showStatus("統計データを読み込めませんでした。");
+    showStatus(t().loadError);
   }
 }
 

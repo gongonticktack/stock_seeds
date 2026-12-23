@@ -1,6 +1,79 @@
 // 株主優待ピック専用ページ — 「何がもらえるか」を一目で見せるカード表示
 // データは /api/picks（失敗時は Supabase REST 直接）から kind = yutai のみ抽出
 
+// ---- 日英切り替え ----
+const I18N = {
+  ja: {
+    docTitle: "株主優待ピック | 株ピック記録",
+    siteTitle: "株ピック記録",
+    headerSub: "株主優待ピック — 何がもらえるかで見る",
+    nav: ["株主優待", "バリュー", "日報", "統計"],
+    summary: ["優待銘柄", "次の権利付最終日", "最高 優待利回り", "表示中"],
+    searchPh: "検索（銘柄名・ブランド・もらえるもの）",
+    sort: ["指定なし（権利月ごと・利回り順）", "優待利回りが高い順", "もらえる金額が大きい順", "最低投資額が安い順", "権利付最終日が近い順"],
+    footer: "データ： Supabase（stock_pick_runs / stock_picks、kind = yutai）",
+    yieldLabel: "利回り ",
+    deadline: "権利付最終日",
+    daysLeft: (d) => "（あと" + d + "日）",
+    minCost: "最低投資額",
+    shares: "必要株数",
+    sharesSuffix: "株〜",
+    freq: "頻度",
+    price: "株価",
+    memo: "メモ: ",
+    showDetails: "詳細を見る ▾",
+    hideDetails: "詳細を閉じる ▴",
+    photoAlt: "の写真",
+    noResults: "該当する優待ピックがありません。",
+    loadError: "データの取得に失敗しました。",
+    monthUnset: "権利月 未設定",
+    monthTitle: (y, m) => y + "年" + m + "月権利",
+    monthDeadline: "権利付最終日 ",
+    stocks: (n) => n + "銘柄",
+    cat: { "食事券": "食事券", "宿泊・施設": "宿泊・施設", "割引券": "割引券", "お買物券・商品券": "お買物券・商品券", "サービス": "サービス", "自社製品": "自社製品", "デジタル特典": "デジタル特典", "優待": "優待" },
+  },
+  en: {
+    docTitle: "Shareholder Benefits | Stock Picks",
+    siteTitle: "Stock Picks",
+    headerSub: "Shareholder benefit picks — see what you get",
+    nav: ["Benefits", "Value", "Daily", "Stats"],
+    summary: ["Benefit stocks", "Next last cum-rights day", "Top benefit yield", "Shown"],
+    searchPh: "Search (name, brand, benefit)",
+    sort: ["Default (by record month, yield)", "Highest benefit yield", "Largest benefit value", "Lowest minimum investment", "Nearest last cum-rights day"],
+    footer: "Data: Supabase (stock_pick_runs / stock_picks, kind = yutai)",
+    yieldLabel: "Yield ",
+    deadline: "Last cum-rights day",
+    daysLeft: (d) => " (" + d + (d === 1 ? " day" : " days") + " left)",
+    minCost: "Min. investment",
+    shares: "Shares needed",
+    sharesSuffix: "+ shares",
+    freq: "Frequency",
+    price: "Price",
+    memo: "Memo: ",
+    showDetails: "Show details ▾",
+    hideDetails: "Hide details ▴",
+    photoAlt: " photo",
+    noResults: "No matching benefit picks.",
+    loadError: "Failed to load data.",
+    monthUnset: "Record month not set",
+    monthTitle: (y, m) => ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m - 1] + " " + y + " record date",
+    monthDeadline: "Last cum-rights day: ",
+    stocks: (n) => n + (n === 1 ? " stock" : " stocks"),
+    cat: { "食事券": "Meal vouchers", "宿泊・施設": "Stay / facilities", "割引券": "Discount coupons", "お買物券・商品券": "Shopping vouchers", "サービス": "Services", "自社製品": "Company products", "デジタル特典": "Digital perks", "優待": "Benefit" },
+  },
+};
+const t = () => I18N[lang];
+
+function applyStaticLang() {
+  const d = t();
+  document.title = d.docTitle;
+  document.querySelector(".header-sub").textContent = d.headerSub;
+  document.querySelectorAll(".summary-label").forEach((a, i) => { a.textContent = d.summary[i]; });
+  document.getElementById("search").placeholder = d.searchPh;
+  document.querySelectorAll("#sort option").forEach((o, i) => { o.textContent = d.sort[i]; });
+  document.querySelector("footer p").textContent = d.footer;
+}
+
 async function fetchDirect() {
   const cfgRes = await fetch("config.json");
   const cfg = await cfgRes.json();
@@ -41,12 +114,15 @@ function num(text) {
 }
 
 function fmtYen(n) {
-  return Number(n).toLocaleString("ja-JP") + "円";
+  return lang === "en"
+    ? "¥" + Number(n).toLocaleString("en-US")
+    : Number(n).toLocaleString("ja-JP") + "円";
 }
 
 function fmtDateJP(iso) {
   const m = String(iso).match(/(\d{4})-(\d{2})-(\d{2})/);
   if (!m) return iso;
+  if (lang === "en") return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][Number(m[2]) - 1] + " " + Number(m[3]);
   return Number(m[2]) + "月" + Number(m[3]) + "日";
 }
 
@@ -82,7 +158,7 @@ function parseShares(benefit) {
 
 function parseFreq(benefit) {
   const m = (benefit || "").match(/年(\d)回/);
-  return m ? "年" + m[1] + "回" : "";
+  return m ? (lang === "en" ? m[1] + "×/yr" : "年" + m[1] + "回") : "";
 }
 
 // 優待利回り：年換算の記載があればそちらを優先し、無ければ「／回」等の単回値
@@ -398,10 +474,10 @@ function buildCard(item) {
   const visual = el("div", "ycard-visual");
   visual.appendChild(el("span", "ycard-emoji", item.category.emoji));
   const vtext = el("div", "ycard-visual-text");
-  vtext.appendChild(el("span", "ycard-cat", item.category.label));
+  vtext.appendChild(el("span", "ycard-cat", t().cat[item.category.label] || item.category.label));
   visual.appendChild(vtext);
   if (item.yieldText) {
-    visual.appendChild(el("span", "ycard-yield", "利回り " + item.yieldText));
+    visual.appendChild(el("span", "ycard-yield", t().yieldLabel + item.yieldText));
   }
 
   // 写真がある銘柄は写真バンドを最上段に（読み込めなければ絵文字バンドに差し替え）
@@ -409,7 +485,7 @@ function buildCard(item) {
   if (photoUrl) {
     const photo = el("div", "ycard-photo");
     const img = el("img", "ycard-photo-img");
-    img.alt = (pick.brand || pick.name || "") + "の写真";
+    img.alt = (pick.brand || pick.name || "") + t().photoAlt;
     img.loading = "lazy";
     img.referrerPolicy = "no-referrer";
     img.addEventListener("error", () => photo.replaceWith(visual));
@@ -418,11 +494,11 @@ function buildCard(item) {
     const overlay = el("div", "ycard-photo-overlay");
     overlay.appendChild(el("span", "ycard-emoji", item.category.emoji));
     const otext = el("div", "ycard-visual-text");
-    otext.appendChild(el("span", "ycard-cat", item.category.label));
+    otext.appendChild(el("span", "ycard-cat", t().cat[item.category.label] || item.category.label));
     overlay.appendChild(otext);
     photo.appendChild(overlay);
     if (item.yieldText) {
-      photo.appendChild(el("span", "ycard-yield", "利回り " + item.yieldText));
+      photo.appendChild(el("span", "ycard-yield", t().yieldLabel + item.yieldText));
     }
     card.appendChild(photo);
   } else {
@@ -457,12 +533,12 @@ function buildCard(item) {
     let text = fmtDateJP(item.deadline);
     let urgent = false;
     if (d != null && d >= 0 && d <= 14) {
-      text += "（あと" + d + "日）";
+      text += t().daysLeft(d);
       urgent = d <= 7;
     }
-    addChip(frontChips, "権利付最終日", text, urgent);
+    addChip(frontChips, t().deadline, text, urgent);
   }
-  if (item.minCost != null) addChip(frontChips, "最低投資額", fmtYen(item.minCost));
+  if (item.minCost != null) addChip(frontChips, t().minCost, fmtYen(item.minCost));
   if (frontChips.childNodes.length) card.appendChild(frontChips);
 
   // 詳細（初期は折りたたみ。「何株で何がもらえるか」はここ）
@@ -470,23 +546,23 @@ function buildCard(item) {
   details.hidden = true;
   if (pick.benefit) details.appendChild(el("p", "ycard-benefit", pick.benefit));
   const detailChips = el("div", "ycard-chips");
-  if (item.shares != null) addChip(detailChips, "必要株数", item.shares.toLocaleString("ja-JP") + "株〜");
-  if (item.freq) addChip(detailChips, "頻度", item.freq);
+  if (item.shares != null) addChip(detailChips, t().shares, item.shares.toLocaleString("ja-JP") + t().sharesSuffix);
+  if (item.freq) addChip(detailChips, t().freq, item.freq);
   if (pick.price != null && pick.price !== "") {
-    addChip(detailChips, "株価", fmtYen(Number(pick.price)));
+    addChip(detailChips, t().price, fmtYen(Number(pick.price)));
   }
   if (detailChips.childNodes.length) details.appendChild(detailChips);
   if (pick.note) details.appendChild(el("p", "ycard-note", pick.note));
-  if (pick.memo) details.appendChild(el("p", "ycard-note", "メモ: " + pick.memo));
+  if (pick.memo) details.appendChild(el("p", "ycard-note", t().memo + pick.memo));
   card.appendChild(details);
 
-  const toggle = el("button", "ycard-toggle", "詳細を見る ▾");
+  const toggle = el("button", "ycard-toggle", t().showDetails);
   toggle.type = "button";
   toggle.setAttribute("aria-expanded", "false");
   toggle.addEventListener("click", () => {
     const open = details.hidden;
     details.hidden = !open;
-    toggle.textContent = open ? "詳細を閉じる ▴" : "詳細を見る ▾";
+    toggle.textContent = open ? t().hideDetails : t().showDetails;
     toggle.setAttribute("aria-expanded", String(open));
   });
   card.appendChild(toggle);
@@ -545,7 +621,7 @@ function render() {
     document.getElementById("count-shown").textContent = shown;
     const msg = document.getElementById("status-msg");
     if (container.childNodes.length === 0) {
-      msg.textContent = "該当する優待ピックがありません。";
+      msg.textContent = t().noResults;
       msg.hidden = false;
     } else {
       msg.hidden = true;
@@ -587,20 +663,20 @@ function render() {
     const head = el("div", "run-head");
     const title = el("h2", "run-title");
     if (key === "未設定") {
-      title.appendChild(el("span", "run-date", "権利月 未設定"));
+      title.appendChild(el("span", "run-date", t().monthUnset));
     } else {
       const [yy, mm] = key.split("-");
       title.appendChild(
-        el("span", "run-date", yy + "年" + Number(mm) + "月権利")
+        el("span", "run-date", t().monthTitle(yy, Number(mm)))
       );
       const deadlines = items.map((it) => it.deadline).filter(Boolean).sort();
       if (deadlines.length) {
         title.appendChild(
-          el("span", "run-headline", "権利付最終日 " + fmtDateJP(deadlines[0]))
+          el("span", "run-headline", t().monthDeadline + fmtDateJP(deadlines[0]))
         );
       }
     }
-    title.appendChild(el("span", "run-headline", items.length + "銘柄"));
+    title.appendChild(el("span", "run-headline", t().stocks(items.length)));
     head.appendChild(title);
     section.appendChild(head);
 
@@ -613,7 +689,7 @@ function render() {
   document.getElementById("count-shown").textContent = shown;
   const msg = document.getElementById("status-msg");
   if (container.childNodes.length === 0) {
-    msg.textContent = "該当する優待ピックがありません。";
+    msg.textContent = t().noResults;
     msg.hidden = false;
   } else {
     msg.hidden = true;
@@ -645,12 +721,14 @@ function initSummary() {
 }
 
 async function init() {
+  applyStaticLang();
+  initLangButton(() => { applyStaticLang(); initSummary(); render(); });
   const msg = document.getElementById("status-msg");
   let data;
   try {
     data = await fetchPicks();
   } catch (e) {
-    msg.textContent = "データの取得に失敗しました。";
+    msg.textContent = t().loadError;
     msg.hidden = false;
     return;
   }

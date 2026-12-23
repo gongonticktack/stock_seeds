@@ -2,6 +2,59 @@
 
 // 株式日報ページ — Supabase（stock_daily_reports）から日次レポートを表示する
 
+const I18N = {
+  ja: {
+    docTitle: "株式日報 | 株ピック記録",
+    headerSub: "株式日報 — 日米の株価と値動き候補",
+    summary: ["日報数", "最新号", "掲載銘柄"],
+    footer: "データ： Supabase（stock_daily_reports）",
+    weekdays: ["日", "月", "火", "水", "木", "金", "土"],
+    legend: ["日本株 休場", "米国株 休場", "米国株 短縮取引", "＝日報あり（クリックで表示）"],
+    legendBadges: ["日", "米", "短"], legendUnder: "下線の日付",
+    loading: "読み込み中…", loadError: "日報を読み込めませんでした。",
+    none: "日報がまだありません。", listError: "日報一覧を読み込めませんでした。",
+    calTitle: (y, m) => y + "年" + m + "月",
+    noteJp: (d, name) => d + "日 日本：" + name,
+    noteUs: (d, name) => d + "日 米国：" + name,
+    noteEarly: (d, name) => d + "日 米国：短縮取引（" + name + "）",
+    showReport: "この日の日報を表示",
+    noHolidays: "この月の平日休場日はありません。",
+  },
+  en: {
+    docTitle: "Daily Stock Report | Stock Picks",
+    headerSub: "Daily report — JP/US prices and movers to watch",
+    summary: ["Reports", "Latest", "Tickers covered"],
+    footer: "Data: Supabase (stock_daily_reports)",
+    weekdays: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+    legend: ["JP market closed", "US market closed", "US early close", "= report available (click to view)"],
+    legendBadges: ["JP", "US", "½"], legendUnder: "Underlined date",
+    loading: "Loading…", loadError: "Could not load the report.",
+    none: "No reports yet.", listError: "Could not load the report list.",
+    calTitle: (y, m) => ["January","February","March","April","May","June","July","August","September","October","November","December"][m - 1] + " " + y,
+    noteJp: (d, name) => "Day " + d + " Japan: " + name,
+    noteUs: (d, name) => "Day " + d + " US: " + name,
+    noteEarly: (d, name) => "Day " + d + " US: early close (" + name + ")",
+    showReport: "Show this day's report",
+    noHolidays: "No weekday market holidays this month.",
+  },
+};
+const t = () => I18N[lang];
+
+function applyStaticLang() {
+  const d = t();
+  document.title = d.docTitle;
+  document.querySelector(".header-sub").textContent = d.headerSub;
+  document.querySelectorAll(".summary-label").forEach((a, i) => { a.textContent = d.summary[i]; });
+  document.querySelector("footer p").textContent = d.footer;
+  document.querySelectorAll(".market-cal-week span").forEach((a, i) => { a.textContent = d.weekdays[i]; });
+  const legend = document.querySelector(".market-cal-legend");
+  legend.innerHTML =
+    '<span><i class="cal-badge jp">' + d.legendBadges[0] + "</i>" + d.legend[0] + "</span>" +
+    '<span><i class="cal-badge us">' + d.legendBadges[1] + "</i>" + d.legend[1] + "</span>" +
+    '<span><i class="cal-badge early">' + d.legendBadges[2] + "</i>" + d.legend[2] + "</span>" +
+    "<span><u>" + d.legendUnder + "</u>" + d.legend[3] + "</span>";
+}
+
 const dateSelect = document.getElementById("date-select");
 const reportEl = document.getElementById("report");
 const statusMsg = document.getElementById("status-msg");
@@ -97,9 +150,11 @@ function renderMarkdown(md) {
 
 async function loadReport(date) {
   selectedReportDate = date;
-  if (typeof renderCalendar === "function") renderCalendar();
+  if (typeof renderCalendar === "function") applyStaticLang();
+initLangButton(() => { applyStaticLang(); renderCalendar(); });
+renderCalendar();
   reportEl.innerHTML = "";
-  showStatus("読み込み中…");
+  showStatus(t().loading);
   try {
     const res = await fetch(`/api/daily-report?date=${encodeURIComponent(date)}`);
     if (!res.ok) throw new Error("fetch failed");
@@ -108,7 +163,7 @@ async function loadReport(date) {
     reportEl.innerHTML = renderMarkdown(data.report.content_md);
     showStatus("");
   } catch (e) {
-    showStatus("日報を読み込めませんでした。");
+    showStatus(t().loadError);
   }
 }
 
@@ -119,7 +174,7 @@ async function init() {
     const data = await res.json();
     const reports = data.reports || [];
     document.getElementById("count-days").textContent = reports.length;
-    if (!reports.length) { showStatus("日報がまだありません。"); return; }
+    if (!reports.length) { showStatus(t().none); return; }
     const latest = reports[0];
     document.getElementById("latest-date").textContent = latest.report_date;
     document.getElementById("count-tickers").textContent =
@@ -137,7 +192,7 @@ async function init() {
     dateSelect.addEventListener("change", () => loadReport(dateSelect.value));
     loadReport(latest.report_date);
   } catch (e) {
-    showStatus("日報一覧を読み込めませんでした。");
+    showStatus(t().listError);
   }
 }
 
@@ -249,7 +304,7 @@ let calMonth = nowJst.getMonth();
 const todayKey = `${nowJst.getFullYear()}-${String(nowJst.getMonth() + 1).padStart(2, "0")}-${String(nowJst.getDate()).padStart(2, "0")}`;
 
 function renderCalendar() {
-  calTitle.textContent = `${calYear}年${calMonth + 1}月`;
+  calTitle.textContent = t().calTitle(calYear, calMonth + 1);
   const firstDow = new Date(calYear, calMonth, 1).getDay();
   const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
   let html = "";
@@ -266,14 +321,14 @@ function renderCalendar() {
     if (hasReport) classes.push("has-report");
     if (hasReport && key === selectedReportDate) classes.push("selected");
     let badges = "";
-    if (h.jp) { badges += '<i class="cal-badge jp">日</i>'; notes.push(`${d}日 日本：${h.jp}`); }
-    if (h.us) { badges += '<i class="cal-badge us">米</i>'; notes.push(`${d}日 米国：${h.us}`); }
-    if (h.usEarly) { badges += '<i class="cal-badge early">短</i>'; notes.push(`${d}日 米国：短縮取引（${h.usEarly}）`); }
-    const dateAttr = hasReport ? ` data-date="${key}" title="この日の日報を表示"` : "";
+    if (h.jp) { badges += '<i class="cal-badge jp">' + t().legendBadges[0] + '</i>'; notes.push(t().noteJp(d, h.jp)); }
+    if (h.us) { badges += '<i class="cal-badge us">' + t().legendBadges[1] + '</i>'; notes.push(t().noteUs(d, h.us)); }
+    if (h.usEarly) { badges += '<i class="cal-badge early">' + t().legendBadges[2] + '</i>'; notes.push(t().noteEarly(d, h.usEarly)); }
+    const dateAttr = hasReport ? ` data-date="${key}" title="${t().showReport}"` : "";
     html += `<div class="${classes.join(" ")}"${dateAttr}><span class="market-cal-day">${d}</span>${badges}</div>`;
   }
   calGrid.innerHTML = html;
-  calNote.textContent = notes.length ? notes.join(" ／ ") : "この月の平日休場日はありません。";
+  calNote.textContent = notes.length ? notes.join(" ／ ") : t().noHolidays;
 }
 
 calGrid.addEventListener("click", (event) => {

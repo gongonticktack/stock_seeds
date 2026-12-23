@@ -68,10 +68,22 @@ body {
 }
 
 /* パレット切替（独自ドロップダウン） */
+.lang-button {
+  flex: none;
+  margin-left: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
 .palette-picker {
   position: relative;
   flex: none;
-  margin-left: auto;
 }
 .palette-button {
   display: flex;
