@@ -148,11 +148,22 @@ function renderMarkdown(md) {
   return html.join("\n");
 }
 
+let allReports = [];
+let currentReport = null;
+
+function reportTitle(r) {
+  return loc(r, "title") || r.report_date;
+}
+
+function refreshDateOptions() {
+  [...dateSelect.options].forEach((opt, i) => {
+    if (allReports[i]) opt.textContent = reportTitle(allReports[i]);
+  });
+}
+
 async function loadReport(date) {
   selectedReportDate = date;
-  if (typeof renderCalendar === "function") applyStaticLang();
-initLangButton(() => { applyStaticLang(); renderCalendar(); });
-renderCalendar();
+  renderCalendar();
   reportEl.innerHTML = "";
   showStatus(t().loading);
   try {
@@ -160,7 +171,8 @@ renderCalendar();
     if (!res.ok) throw new Error("fetch failed");
     const data = await res.json();
     if (!data.report) throw new Error("not found");
-    reportEl.innerHTML = renderMarkdown(data.report.content_md);
+    currentReport = data.report;
+    reportEl.innerHTML = renderMarkdown(loc(currentReport, "content_md"));
     showStatus("");
   } catch (e) {
     showStatus(t().loadError);
@@ -168,11 +180,19 @@ renderCalendar();
 }
 
 async function init() {
+  applyStaticLang();
+  initLangButton(() => {
+    applyStaticLang();
+    renderCalendar();
+    refreshDateOptions();
+    if (currentReport) reportEl.innerHTML = renderMarkdown(loc(currentReport, "content_md"));
+  });
   try {
     const res = await fetch("/api/daily-reports");
     if (!res.ok) throw new Error("fetch failed");
     const data = await res.json();
     const reports = data.reports || [];
+    allReports = reports;
     document.getElementById("count-days").textContent = reports.length;
     if (!reports.length) { showStatus(t().none); return; }
     const latest = reports[0];
@@ -184,7 +204,7 @@ async function init() {
       reportDates.add(r.report_date);
       const opt = document.createElement("option");
       opt.value = r.report_date;
-      opt.textContent = r.title || r.report_date;
+      opt.textContent = reportTitle(r);
       dateSelect.appendChild(opt);
     }
     if (typeof renderCalendar === "function") renderCalendar();

@@ -21,6 +21,19 @@ function applyCommonLang() {
   if (btn) btn.textContent = lang === "ja" ? "EN" : "日本語";
 }
 
+// DBの英語カラム（<field>_en）があれば英語表示で使い、無ければ日本語にフォールバック
+function loc(obj, field) {
+  if (!obj) return "";
+  if (lang === "en" && obj[field + "_en"]) return obj[field + "_en"];
+  return obj[field] || "";
+}
+
+const EXCHANGE_EN = { "東証": "TSE", "福証": "FSE", "名証": "NSE", "札証": "SSE" };
+function locExchange(v) {
+  if (!v) return "";
+  return lang === "en" ? EXCHANGE_EN[v] || v : v;
+}
+
 // ページ側の静的文言適用＋再描画コールバックを受けてボタンを配線する
 function initLangButton(onChange) {
   applyCommonLang();

@@ -105,15 +105,39 @@ function mktBadge(market) {
   return '<span class="stats-mkt-badge">' + (market === "JP" ? t().jp : t().us) + "</span>";
 }
 
+// セクター名の英語（DBの sector_name_en が無い場合のフォールバック）
+const SECTOR_EN = {
+  "JP:bank": "Banks", "JP:insurance": "Insurance", "JP:defense": "Defense",
+  "JP:marine": "Marine transport", "JP:ai-comm": "AI / telecom", "JP:game": "Games / entertainment",
+  "JP:elec": "Electric power", "JP:gas": "City gas", "JP:machinery": "Machinery / FA",
+  "JP:pharma": "Pharma", "JP:food": "Food", "JP:auto": "Autos", "JP:retail": "Retail",
+  "JP:restaurant": "Restaurants", "JP:railway": "Railways / transport",
+  "JP:construction": "Construction", "JP:materials": "Materials / resources",
+  "JP:trading": "Trading companies", "JP:autoparts": "Auto parts",
+  "JP:semi": "Semiconductor equipment", "JP:semi-dev": "Semiconductor devices / materials",
+  "JP:estate": "Real estate",
+  "US:ind": "Industrials", "US:biotech": "Biotechnology", "US:energy": "Energy",
+  "US:defense": "Defense / aerospace", "US:util": "Utilities", "US:health": "Health care",
+  "US:retail": "Retail", "US:estate": "Real estate", "US:disc": "Consumer discretionary",
+  "US:stap": "Consumer staples", "US:fin": "Financials", "US:cyber": "Cybersecurity",
+  "US:comm": "Communication services", "US:mat": "Materials", "US:semi": "Semiconductors",
+  "US:software": "Software", "US:tech": "Technology", "US:bank": "Banks",
+  "US:gold": "Gold miners", "US:clean": "Clean energy", "US:homebuild": "Homebuilders",
+};
+function sectorName(s) {
+  if (lang === "en") return s.sector_name_en || SECTOR_EN[s.market + ":" + s.sector_key] || s.sector_name;
+  return s.sector_name;
+}
+
 function dispName(s) {
-  if (currentView !== "ALL") return s.sector_name;
-  return (s.market === "JP" ? t().jpPrefix : t().usPrefix) + s.sector_name;
+  if (currentView !== "ALL") return sectorName(s);
+  return (s.market === "JP" ? t().jpPrefix : t().usPrefix) + sectorName(s);
 }
 
 function sectorCard(s, extra) {
   const sym = (s.symbols || []).join(" / ");
   return '<article class="stats-card">' +
-    '<div class="stats-card-head"><h3 class="stats-card-name">' + mktBadge(s.market) + s.sector_name + "</h3>" +
+    '<div class="stats-card-head"><h3 class="stats-card-name">' + mktBadge(s.market) + sectorName(s) + "</h3>" +
     '<span class="stats-card-sym">' + sym + "</span></div>" +
     sparkline(s.closes, s.ret_3m >= 0) +
     '<div class="stats-chips">' +
@@ -126,17 +150,17 @@ function sectorCard(s, extra) {
 // 「次に来そうなテーマ」の未来予想カード（相場観ベース、__outlook__ 行から表示）
 function outlookCard(o, sector, market) {
   let html = '<article class="stats-card outlook-card">' +
-    '<div class="stats-card-head"><h3 class="stats-card-name">' + mktBadge(market) + (o.theme || o.sector_name) + "</h3>" +
-    (o.horizon ? '<span class="stats-card-sym">' + o.horizon + "</span>" : "") + "</div>";
+    '<div class="stats-card-head"><h3 class="stats-card-name">' + mktBadge(market) + (loc(o, "theme") || o.sector_name) + "</h3>" +
+    (o.horizon ? '<span class="stats-card-sym">' + loc(o, "horizon") + "</span>" : "") + "</div>";
   if (sector && sector.closes) {
     html += sparkline(sector.closes, sector.ret_3m >= 0) +
       '<div class="stats-chips">' +
       chip(t().w1, sector.ret_1w) + chip(t().m1, sector.ret_1m) + chip(t().m3, sector.ret_3m) + chip(t().rel, sector.rel_1m) +
       "</div>";
   }
-  html += '<p class="stats-card-reason">' + o.thesis + "</p>";
-  if (o.related) html += '<p class="stats-card-related">' + t().related + o.related + "</p>";
-  if (o.risk) html += '<p class="stats-card-risk">' + t().risk + o.risk + "</p>";
+  html += '<p class="stats-card-reason">' + loc(o, "thesis") + "</p>";
+  if (o.related) html += '<p class="stats-card-related">' + t().related + loc(o, "related") + "</p>";
+  if (o.risk) html += '<p class="stats-card-risk">' + t().risk + loc(o, "risk") + "</p>";
   html += "</article>";
   return html;
 }

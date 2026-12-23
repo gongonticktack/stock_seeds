@@ -454,6 +454,128 @@ const SHORT_TITLES = {
   "4922": "自社商品1点",
 };
 
+const SHORT_TITLES_EN = {
+  "138A": "¥10,000 in meal vouchers per year",
+  "2002": "Assorted foods",
+  "2201": "Assorted sweets",
+  "2206": "Assorted sweets",
+  "2211": "¥3,000 store benefit vouchers",
+  "2212": "Assorted sweets",
+  "2216": "Assorted own-brand products",
+  "2220": "¥500 online shopping coupon",
+  "2264": "Assorted foods",
+  "2268": "¥1,200 ice-cream eGift",
+  "2269": "Assorted sweets",
+  "2296": "Assorted ham",
+  "2305": "Photo shoot voucher",
+  "2502": "Assorted beer",
+  "2503": "Assorted beverages",
+  "2531": "Assorted alcohol and seasonings",
+  "2590": "Assorted beverages",
+  "2594": "Assorted coffee",
+  "2681": "¥2,000 reuse discount vouchers",
+  "2685": "¥3,000 in shopping benefit vouchers per year",
+  "2695": "¥1,000 meal vouchers",
+  "2698": "Shopping discount vouchers worth ¥2,200",
+  "2702": "Meal voucher booklet (6 meals)",
+  "2752": "Meal vouchers, etc. worth ¥6,000 per year",
+  "2769": "¥10,000 shopping vouchers",
+  "2792": "¥3,000 product exchange vouchers",
+  "2801": "Assorted soy sauce",
+  "2802": "Assorted seasonings",
+  "2804": "Assorted sauces",
+  "2809": "Assorted foods",
+  "2810": "Assorted foods",
+  "2811": "Assorted vegetable juice",
+  "2818": "Assorted dressings",
+  "2819": "Seasoning set",
+  "2875": "Assorted instant noodles",
+  "2897": "Assorted foods",
+  "2908": "Assorted simmered beans and tsukudani",
+  "3048": "¥3,000 in shopping benefit vouchers per year",
+  "3053": "¥3,000 meal vouchers",
+  "3091": "¥2,000 meal vouchers",
+  "3097": "¥3,500 meal vouchers",
+  "3099": "10% off shopping card",
+  "3160": "¥2,000 Amica shopping vouchers",
+  "3193": "¥500 meal vouchers",
+  "3196": "¥1,500 benefit vouchers",
+  "3197": "¥2,000 meal vouchers",
+  "3350": "BTC lottery (¥20 million total)",
+  "3387": "Meal vouchers worth ¥1,500",
+  "3395": "20% off food and drink card",
+  "3397": "¥3,000 meal vouchers",
+  "3399": "Two free ramen vouchers",
+  "3543": "¥1,000 Komeca charge",
+  "3547": "¥4,000 in meal vouchers per year",
+  "3549": "Choice of benefits worth ¥2,000",
+  "3563": "¥1,100 meal vouchers",
+  "3664": "Ticket exchangeable for SOL",
+  "3696": "ETH, etc. worth ¥2,500",
+  "3744": "Catalog gift worth ¥4,000",
+  "4526": "Assorted dressings",
+  "4661": "One 1-Day Passport",
+  "4665": "¥1,000 benefit vouchers",
+  "4666": "Car-sharing enrollment benefit",
+  "4680": "¥500 discount voucher",
+  "4755": "6 months of Rakuten Mobile free",
+  "4765": "XRP worth ¥2,500",
+  "4825": "Free Weathernews Pro",
+  "4848": "Two ramen meal vouchers",
+  "4912": "Assorted daily necessities",
+  "4922": "One own-brand product",
+  "4923": "Assorted hair care products",
+  "4979": "One of 6 items incl. own products and gift vouchers",
+  "4985": "Assorted daily necessities",
+  "5834": "XRP worth ¥2,000",
+  "5891": "¥2,000 e-ticket",
+  "6574": "BTC worth ¥2,000 per year + free nail voucher",
+  "7198": "XRP worth ¥500",
+  "7326": "XRP worth ¥2,500",
+  "7501": "20% off shopping voucher",
+  "7545": "Shopping card worth ¥1,000",
+  "7550": "¥1,000 meal vouchers",
+  "7611": "¥1,000 benefit vouchers",
+  "7630": "Meal vouchers worth ¥1,000",
+  "7649": "Benefit vouchers worth ¥1,000",
+  "7867": "Original Tomica",
+  "8079": "Assorted nuts and sweets",
+  "8136": "One theme park benefit ticket",
+  "8185": "Five 20% discount vouchers",
+  "8200": "Meal vouchers worth ¥1,650",
+  "8207": "¥1,000 meal vouchers",
+  "8214": "20% discount voucher set",
+  "8227": "Shopping vouchers worth ¥2,000",
+  "8233": "10% off shopping card",
+  "8276": "¥1,000 benefit vouchers",
+  "8303": "XRP worth ¥2,000 or health foods",
+  "8473": "XRP worth ¥2,000",
+  "8923": "¥3,000 facility-use discount vouchers",
+  "8946": "Share of ¥8 million total in BNB",
+  "9005": "Train and bus tickets",
+  "9007": "All-lines benefit pass",
+  "9020": "Service and discount vouchers",
+  "9021": "Railway discount vouchers",
+  "9022": "10% off fare and charges voucher",
+  "9041": "Four complimentary ride tickets",
+  "9042": "Common prepaid ride card",
+  "9048": "Complimentary ride and admission tickets",
+  "9142": "One-day pass and benefit vouchers",
+  "9201": "50% off domestic flight voucher",
+  "9202": "50% off domestic flight voucher",
+  "9215": "¥8,000 housekeeping service gift",
+  "9601": "80 movie benefit points",
+  "9602": "One complimentary movie ticket",
+  "9603": "¥1,000 travel benefit vouchers",
+  "9731": "Cleaning vouchers",
+  "9831": "¥1,500 in shopping benefit vouchers per year",
+  "9850": "Meal vouchers worth ¥2,000 per year",
+  "9861": "¥2,000 meal vouchers",
+  "9942": "15% off meal discount voucher",
+  "9946": "Five free soft-serve ice cream vouchers",
+  "9948": "Choice of benefits (apples, etc.)",
+};
+
 function deriveShortTitle(benefit) {
   let t = String(benefit || "").replace(/^\d[\d,]*株(以上)?で/, "").trim();
   const cut = t.search(/[（(、※]/);
@@ -463,7 +585,11 @@ function deriveShortTitle(benefit) {
 }
 
 function shortTitle(pick) {
-  return SHORT_TITLES[pick.ticker] || deriveShortTitle(pick.benefit);
+  if (lang === "en") {
+    return pick.benefit_short_en || SHORT_TITLES_EN[pick.ticker] ||
+      deriveShortTitle(pick.benefit_en || pick.benefit);
+  }
+  return pick.benefit_short || SHORT_TITLES[pick.ticker] || deriveShortTitle(pick.benefit);
 }
 
 function buildCard(item) {
@@ -485,7 +611,7 @@ function buildCard(item) {
   if (photoUrl) {
     const photo = el("div", "ycard-photo");
     const img = el("img", "ycard-photo-img");
-    img.alt = (pick.brand || pick.name || "") + t().photoAlt;
+    img.alt = (loc(pick, "brand") || loc(pick, "name") || "") + t().photoAlt;
     img.loading = "lazy";
     img.referrerPolicy = "no-referrer";
     img.addEventListener("error", () => photo.replaceWith(visual));
@@ -510,12 +636,12 @@ function buildCard(item) {
 
   // 銘柄
   const company = el("div", "ycard-company");
-  const nameLine = el("p", "ycard-name", pick.name || pick.ticker || "");
+  const nameLine = el("p", "ycard-name", loc(pick, "name") || pick.ticker || "");
   if (pick.ticker) {
     nameLine.appendChild(el("span", "ycard-ticker", pick.ticker));
   }
   company.appendChild(nameLine);
-  if (pick.brand) company.appendChild(el("p", "ycard-brand", pick.brand));
+  if (pick.brand) company.appendChild(el("p", "ycard-brand", loc(pick, "brand")));
   card.appendChild(company);
 
   const addChip = (chips, label, value, urgent) => {
@@ -544,7 +670,7 @@ function buildCard(item) {
   // 詳細（初期は折りたたみ。「何株で何がもらえるか」はここ）
   const details = el("div", "ycard-details");
   details.hidden = true;
-  if (pick.benefit) details.appendChild(el("p", "ycard-benefit", pick.benefit));
+  if (pick.benefit) details.appendChild(el("p", "ycard-benefit", loc(pick, "benefit")));
   const detailChips = el("div", "ycard-chips");
   if (item.shares != null) addChip(detailChips, t().shares, item.shares.toLocaleString("ja-JP") + t().sharesSuffix);
   if (item.freq) addChip(detailChips, t().freq, item.freq);
@@ -552,8 +678,8 @@ function buildCard(item) {
     addChip(detailChips, t().price, fmtYen(Number(pick.price)));
   }
   if (detailChips.childNodes.length) details.appendChild(detailChips);
-  if (pick.note) details.appendChild(el("p", "ycard-note", pick.note));
-  if (pick.memo) details.appendChild(el("p", "ycard-note", t().memo + pick.memo));
+  if (pick.note) details.appendChild(el("p", "ycard-note", loc(pick, "note")));
+  if (pick.memo) details.appendChild(el("p", "ycard-note", t().memo + loc(pick, "memo")));
   card.appendChild(details);
 
   const toggle = el("button", "ycard-toggle", t().showDetails);
@@ -600,7 +726,7 @@ function render() {
   if (q) {
     pool = pool.filter((it) => {
       const p = it.pick;
-      const hay = [p.ticker, p.name, p.brand, p.benefit, p.note, p.memo]
+      const hay = [p.ticker, p.name, p.name_en, p.brand, p.brand_en, p.benefit, p.benefit_en, p.note, p.note_en, p.memo]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();

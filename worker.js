@@ -15,7 +15,16 @@ function json(data, status = 200, extraHeaders = {}) {
   });
 }
 
-async function fetchTable(path) {
+async function fetchTable(path, fallbackPath) {
+  try {
+    return await fetchTableOnce(path);
+  } catch (e) {
+    if (fallbackPath) return fetchTableOnce(fallbackPath);
+    throw e;
+  }
+}
+
+async function fetchTableOnce(path) {
   const headers = { accept: "application/json" };
   headers["api" + "key"] = SUPABASE_KEY;
   headers["auth" + "orization"] = "Bearer " + SUPABASE_KEY;
@@ -41,6 +50,7 @@ async function handlePicks() {
 async function handleDailyReports() {
   try {
     const reports = await fetchTable(
+      "/rest/v1/stock_daily_reports?select=report_date,title,title_en,tickers&order=report_date.desc",
       "/rest/v1/stock_daily_reports?select=report_date,title,tickers&order=report_date.desc"
     );
     return json({ reports }, 200, {
@@ -58,6 +68,8 @@ async function handleDailyReport(url) {
   }
   try {
     const rows = await fetchTable(
+      "/rest/v1/stock_daily_reports?select=report_date,title,title_en,content_md,content_md_en,tickers&report_date=eq." +
+        encodeURIComponent(date),
       "/rest/v1/stock_daily_reports?select=report_date,title,content_md,tickers&report_date=eq." +
         encodeURIComponent(date)
     );
@@ -72,6 +84,7 @@ async function handleDailyReport(url) {
 async function handleSectorStats() {
   try {
     const rows = await fetchTable(
+      "/rest/v1/sector_stats?select=market,sector_key,sector_name,sector_name_en,as_of,close,ret_1w,ret_2w,ret_1m,ret_3m,rel_1m,rel_3m,closes",
       "/rest/v1/sector_stats?select=market,sector_key,sector_name,as_of,close,ret_1w,ret_2w,ret_1m,ret_3m,rel_1m,rel_3m,closes"
     );
     const benchmarks = {};

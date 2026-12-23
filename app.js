@@ -217,8 +217,8 @@ function buildCard(pick) {
 
   const head = el("div", "card-head");
   const titleWrap = el("div", "card-title-wrap");
-  titleWrap.appendChild(el("h3", "card-name", pick.name || pick.ticker || ""));
-  if (pick.brand) titleWrap.appendChild(el("p", "card-brand", pick.brand));
+  titleWrap.appendChild(el("h3", "card-name", loc(pick, "name") || pick.ticker || ""));
+  if (pick.brand) titleWrap.appendChild(el("p", "card-brand", loc(pick, "brand")));
   head.appendChild(titleWrap);
   const badge = el(
     "span",
@@ -230,7 +230,7 @@ function buildCard(pick) {
 
   const meta = el("div", "card-meta");
   if (pick.ticker) meta.appendChild(el("span", "ticker", pick.ticker));
-  if (pick.exchange) meta.appendChild(el("span", null, pick.exchange));
+  if (pick.exchange) meta.appendChild(el("span", null, locExchange(pick.exchange)));
   meta.appendChild(
     el("span", null, pick.market === "US" ? t().us : pick.market === "JP" ? t().jp : pick.market || "")
   );
@@ -253,10 +253,10 @@ function buildCard(pick) {
     item.appendChild(el("span", "spec-value", v));
     specs.appendChild(item);
   };
-  addSpec("PER", pick.per);
-  addSpec("PBR", pick.pbr);
-  addSpec(t().divYield, pick.dividend_yield);
-  addSpec(t().mktCap, pick.market_cap);
+  addSpec("PER", loc(pick, "per"));
+  addSpec("PBR", loc(pick, "pbr"));
+  addSpec(t().divYield, loc(pick, "dividend_yield"));
+  addSpec(t().mktCap, loc(pick, "market_cap"));
   if (specs.childNodes.length) card.appendChild(specs);
 
   if (pick.range_position_pct != null) {
@@ -292,12 +292,12 @@ function buildCard(pick) {
   if (pick.benefit) {
     const benefit = el("p", "card-benefit");
     benefit.appendChild(el("span", "benefit-label", t().benefit));
-    benefit.appendChild(document.createTextNode(pick.benefit));
+    benefit.appendChild(document.createTextNode(loc(pick, "benefit")));
     card.appendChild(benefit);
   }
 
-  if (pick.note) card.appendChild(el("p", "card-note", pick.note));
-  if (pick.memo) card.appendChild(el("p", "card-memo", t().memo + pick.memo));
+  if (pick.note) card.appendChild(el("p", "card-note", loc(pick, "note")));
+  if (pick.memo) card.appendChild(el("p", "card-memo", t().memo + loc(pick, "memo")));
 
   return card;
 }
@@ -314,7 +314,7 @@ function matches(pick, f) {
     if (pick.market !== f.kind) return false;
   }
   if (f.q) {
-    const hay = [pick.ticker, pick.name, pick.brand, pick.benefit, pick.note, pick.memo]
+    const hay = [pick.ticker, pick.name, pick.name_en, pick.brand, pick.brand_en, pick.benefit, pick.benefit_en, pick.note, pick.note_en, pick.memo]
       .filter(Boolean)
       .join(" ")
       .toLowerCase();
@@ -346,7 +346,7 @@ function render() {
     const head = el("div", "run-head");
     const title = el("h2", "run-title");
     title.appendChild(el("span", "run-date", run.run_date));
-    title.appendChild(el("span", "run-headline", run.headline || ""));
+    title.appendChild(el("span", "run-headline", loc(run, "headline")));
     head.appendChild(title);
     head.appendChild(
       el(
@@ -360,7 +360,7 @@ function render() {
     if (run.detail) {
       const details = el("details", "run-detail");
       details.appendChild(el("summary", null, t().details));
-      details.appendChild(el("p", "run-detail-text", run.detail));
+      details.appendChild(el("p", "run-detail-text", loc(run, "detail")));
       section.appendChild(details);
     }
 
